@@ -1,0 +1,1537 @@
+:root {
+  --bg: #07090d;
+  --ink: #f5f5f2;
+  --ink-muted: rgba(235, 240, 246, 0.64);
+  --ink-dim: rgba(215, 224, 234, 0.42);
+  --gold: #f0c97a;
+  --gold-bright: #ffe8b5;
+  --carplay-green: #30d158;
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --screen-unit: 1px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ============================================================================
+   RETINA 21-INCH CYBERCAB INFOTAINMENT DISPLAY (CarPlay / Tesla OS)
+   ============================================================================ */
+#cybercab-screen {
+  position: fixed;
+  z-index: 10;
+  border-radius: calc(14 * var(--screen-unit));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #0b1017;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  font-size: calc(14 * var(--screen-unit));
+}
+
+#cybercab-screen.ready {
+  opacity: 1;
+}
+
+/* Subtle OLED glass reflection */
+#cybercab-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 250, 238, 0.045) 0%,
+    rgba(255, 255, 255, 0.01) 30%,
+    transparent 50%
+  );
+  z-index: 20;
+}
+
+/* Main split-screen body above the bottom infotainment dock */
+.screen-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 49% 51%;
+  overflow: hidden;
+}
+
+/* ---------- LEFT HALF: TESLA EV SPEEDOMETER + STARLINK 3D GLOBE ---------- */
+.screen-left {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+#route-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+#route-map:active {
+  cursor: grabbing;
+}
+
+.ev-hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  padding: calc(10 * var(--screen-unit)) calc(14 * var(--screen-unit)) 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--screen-unit));
+  pointer-events: none;
+}
+
+/* Tesla-inspired thin Regen (green left) / Power (white-gold right) bar */
+.ev-power-bar {
+  width: 100%;
+  height: calc(2.6 * var(--screen-unit));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 35% 65%;
+}
+
+.ev-power-regen {
+  justify-self: end;
+  width: 0%;
+  height: 100%;
+  background: var(--carplay-green);
+  border-radius: 999px;
+  transition: width 0.12s linear;
+}
+
+.ev-power-accel {
+  justify-self: start;
+  width: 8%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(245, 247, 250, 0.85) 0%, #f4cd7c 100%);
+  border-radius: 999px;
+  transition: width 0.12s linear;
+}
+
+.ev-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-wordmark {
+  font-size: calc(14 * var(--screen-unit));
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: rgba(248, 250, 252, 0.92);
+}
+
+.ev-status-right {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--screen-unit));
+}
+
+.status-clock {
+  font-size: calc(11 * var(--screen-unit));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(235, 240, 246, 0.72);
+}
+
+.ev-battery-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4.5 * var(--screen-unit));
+  border: none;
+  background: transparent;
+  color: rgba(235, 240, 246, 0.82);
+  font-size: calc(10.5 * var(--screen-unit));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.ev-battery-icon {
+  width: calc(18 * var(--screen-unit));
+  height: calc(9.5 * var(--screen-unit));
+  border-radius: calc(2.5 * var(--screen-unit));
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: calc(1.3 * var(--screen-unit));
+  display: flex;
+  position: relative;
+}
+
+.ev-battery-icon::after {
+  content: '';
+  position: absolute;
+  right: calc(-2.5 * var(--screen-unit));
+  top: 50%;
+  transform: translateY(-50%);
+  width: calc(1.6 * var(--screen-unit));
+  height: calc(4 * var(--screen-unit));
+  border-radius: 0 1px 1px 0;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.ev-battery-fill {
+  width: 84%;
+  height: 100%;
+  border-radius: calc(1 * var(--screen-unit));
+  background: var(--carplay-green);
+}
+
+/* Minimal EV Gear + Right-Aligned White Speedometer */
+.ev-speed-cluster {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-top: calc(1 * var(--screen-unit));
+}
+
+.ev-gear-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--screen-unit));
+  font-size: calc(10.5 * var(--screen-unit));
+  font-weight: 600;
+  color: rgba(215, 224, 234, 0.28);
+  padding-top: calc(3 * var(--screen-unit));
+}
+
+.ev-gear-strip .active {
+  color: #ffffff;
+}
+
+.ev-speed-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(1 * var(--screen-unit));
+}
+
+.ev-speed-num {
+  font-size: calc(28 * var(--screen-unit));
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.ev-speed-unit {
+  font-size: calc(9.5 * var(--screen-unit));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #3b9eff;
+}
+
+.globe-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(8 * var(--screen-unit));
+  transform: translateX(-50%);
+  font-size: calc(9 * var(--screen-unit));
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(200, 218, 236, 0.34);
+  pointer-events: none;
+}
+
+/* ---------- RIGHT HALF: CARPLAY CARDS ---------- */
+.screen-right {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: calc(14 * var(--screen-unit)) calc(14 * var(--screen-unit)) calc(11 * var(--screen-unit)) calc(8 * var(--screen-unit));
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--screen-unit));
+  background: linear-gradient(180deg, rgba(13, 18, 24, 0.86) 0%, rgba(11, 15, 20, 0.96) 100%);
+}
+
+#panel-host {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+/* Destination Hero Card (Swipeable Multi-Page Deck + Full-Bleed Artwork + Tesla FSD v14/15 Button) */
+.dest-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: calc(15 * var(--screen-unit));
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: #10151d;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.dest-card.is-dragging {
+  cursor: grabbing;
+}
+
+/* Frosted Multi-Page Indicator Pill (Top Center) */
+.dest-page-pill {
+  position: absolute;
+  top: calc(11 * var(--screen-unit));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5.5 * var(--screen-unit));
+  padding: calc(5 * var(--screen-unit)) calc(9 * var(--screen-unit));
+  border-radius: 999px;
+  background: rgba(8, 12, 18, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.34);
+}
+
+.dest-page-dot {
+  width: calc(5.5 * var(--screen-unit));
+  height: calc(5.5 * var(--screen-unit));
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.34);
+  cursor: pointer;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.dest-page-dot:hover {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.dest-page-dot.active {
+  width: calc(17 * var(--screen-unit));
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(59, 158, 255, 0.65);
+}
+
+.dest-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.dest-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  padding: calc(12 * var(--screen-unit)) calc(14 * var(--screen-unit));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.dest-bg-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dest-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  transform: scale(1.02);
+  filter: saturate(1.06) contrast(1.04);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.dest-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      98deg,
+      rgba(8, 12, 18, 0.90) 0%,
+      rgba(9, 13, 20, 0.68) 48%,
+      rgba(9, 13, 20, 0.24) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 11, 17, 0.52) 0%,
+      rgba(8, 11, 17, 0.08) 42%,
+      rgba(8, 11, 17, 0.88) 100%
+    );
+}
+
+.dest-route-scan {
+  position: absolute;
+  inset: -10% 0;
+  width: 52%;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(59, 158, 255, 0.10) 36%,
+    rgba(130, 198, 255, 0.50) 50%,
+    rgba(59, 158, 255, 0.10) 64%,
+    transparent 100%
+  );
+}
+
+.dest-slide-top,
+.dest-main,
+.dest-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.dest-slide-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: calc(20 * var(--screen-unit));
+}
+
+.dest-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5 * var(--screen-unit));
+  padding: calc(3.5 * var(--screen-unit)) calc(8 * var(--screen-unit));
+  border-radius: 999px;
+  background: rgba(8, 12, 18, 0.66);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: calc(9.5 * var(--screen-unit));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(235, 246, 240, 0.92);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dest-live-dot {
+  width: calc(5.5 * var(--screen-unit));
+  height: calc(5.5 * var(--screen-unit));
+  border-radius: 50%;
+  background: var(--carplay-green);
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.9);
+  animation: navPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes navPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.58;
+    transform: scale(0.84);
+  }
+}
+
+.dest-main {
+  display: flex;
+  flex-direction: column;
+  gap: calc(3.5 * var(--screen-unit));
+}
+
+.dest-turn-row {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6.5 * var(--screen-unit));
+}
+
+.dest-turn-icon {
+  width: calc(21 * var(--screen-unit));
+  height: calc(21 * var(--screen-unit));
+  border-radius: calc(6 * var(--screen-unit));
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.dest-turn-icon svg {
+  width: calc(12.5 * var(--screen-unit));
+  height: calc(12.5 * var(--screen-unit));
+}
+
+.dest-code-tag {
+  font-size: calc(9.5 * var(--screen-unit));
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(215, 232, 255, 0.88);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+}
+
+.dest-title {
+  font-size: calc(24 * var(--screen-unit));
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+}
+
+.dest-sub {
+  font-size: calc(11.5 * var(--screen-unit));
+  color: rgba(238, 243, 249, 0.84);
+  line-height: 1.32;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+
+.dest-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(8 * var(--screen-unit));
+}
+
+.dest-eta-val {
+  font-size: calc(11.5 * var(--screen-unit));
+  font-weight: 650;
+  color: #54e88c;
+  letter-spacing: 0.01em;
+}
+
+/* Tesla FSD v14 / v15 "Start Self-Driving" Electric-Blue Rounded-Rectangle Button */
+.btn-fsd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6 * var(--screen-unit));
+  padding: calc(7 * var(--screen-unit)) calc(18 * var(--screen-unit));
+  border-radius: calc(4.5 * var(--screen-unit));
+  border: 1px solid rgba(124, 186, 255, 0.42);
+  text-decoration: none;
+  font-size: calc(12.2 * var(--screen-unit));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  background: linear-gradient(180deg, #3283f6 0%, #1c66e6 100%);
+  box-shadow:
+    0 4px 14px rgba(26, 108, 242, 0.44),
+    0 0 8px rgba(59, 158, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn-fsd svg {
+  width: calc(11.5 * var(--screen-unit));
+  height: calc(11.5 * var(--screen-unit));
+}
+
+.btn-fsd:hover {
+  transform: translateY(-1px) scale(1.02);
+  filter: brightness(1.08);
+  box-shadow:
+    0 8px 26px rgba(34, 122, 255, 0.66),
+    0 0 18px rgba(72, 168, 255, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.46);
+}
+
+.btn-fsd:active {
+  transform: scale(0.98);
+}
+
+/* Visual Destination Places Picker (Exits Tab) */
+.places-view {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--screen-unit));
+}
+
+.places-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(8 * var(--screen-unit));
+}
+
+.place-tile {
+  position: relative;
+  min-height: 0;
+  border-radius: calc(14 * var(--screen-unit));
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: #11161f;
+  padding: calc(9.5 * var(--screen-unit));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.place-tile:hover {
+  border-color: rgba(88, 168, 255, 0.56);
+  transform: translateY(-1px);
+}
+
+.place-tile.is-routed {
+  border-color: rgba(68, 158, 255, 0.72);
+  box-shadow:
+    0 0 0 1px rgba(59, 158, 255, 0.26),
+    0 8px 22px rgba(0, 0, 0, 0.44);
+}
+
+.place-tile-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  z-index: 0;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.place-tile:hover .place-tile-bg {
+  transform: scale(1.07);
+}
+
+.place-tile-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 12, 18, 0.52) 0%,
+    rgba(8, 12, 18, 0.16) 34%,
+    rgba(8, 12, 18, 0.88) 84%,
+    rgba(7, 10, 16, 0.96) 100%
+  );
+}
+
+.place-tile-top,
+.place-tile-body,
+.place-tile-actions {
+  position: relative;
+  z-index: 2;
+}
+
+.place-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(5 * var(--screen-unit));
+}
+
+.place-shield {
+  padding: calc(2 * var(--screen-unit)) calc(6.5 * var(--screen-unit));
+  border-radius: 999px;
+  background: rgba(8, 12, 18, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(240, 201, 122, 0.44);
+  font-size: calc(9 * var(--screen-unit));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-bright);
+}
+
+.place-dist {
+  padding: calc(2 * var(--screen-unit)) calc(6.5 * var(--screen-unit));
+  border-radius: 999px;
+  background: rgba(8, 12, 18, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  font-size: calc(8.8 * var(--screen-unit));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(94, 232, 148, 0.94);
+}
+
+.place-tile-body {
+  margin-top: auto;
+  margin-bottom: calc(7 * var(--screen-unit));
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--screen-unit));
+}
+
+.place-tile-body h4 {
+  font-size: calc(14 * var(--screen-unit));
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
+}
+
+.place-tile-body p {
+  font-size: calc(9.5 * var(--screen-unit));
+  line-height: 1.3;
+  color: rgba(232, 238, 246, 0.80);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.place-tile-actions {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--screen-unit));
+}
+
+.place-route-btn {
+  flex: 1 1 auto;
+  padding: calc(5 * var(--screen-unit)) calc(7 * var(--screen-unit));
+  border-radius: calc(4.5 * var(--screen-unit));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(12, 17, 25, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(244, 247, 252, 0.92);
+  font-size: calc(9.8 * var(--screen-unit));
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.place-route-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+
+.place-tile.is-routed .place-route-btn {
+  border-color: rgba(88, 168, 255, 0.52);
+  background: rgba(34, 120, 255, 0.22);
+  color: #a8d4ff;
+}
+
+.place-go-btn {
+  padding: calc(5 * var(--screen-unit)) calc(10 * var(--screen-unit));
+  border-radius: calc(4.5 * var(--screen-unit));
+  border: 1px solid rgba(124, 186, 255, 0.42);
+  background: linear-gradient(180deg, #3283f6 0%, #1c66e6 100%);
+  color: #ffffff;
+  font-size: calc(9.8 * var(--screen-unit));
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow:
+    0 3px 10px rgba(26, 108, 242, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: filter 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.place-go-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-0.5px);
+  box-shadow:
+    0 5px 16px rgba(34, 122, 255, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44);
+}
+
+.place-soon-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--screen-unit));
+  padding: calc(7 * var(--screen-unit)) calc(11 * var(--screen-unit));
+  border-radius: calc(11 * var(--screen-unit));
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  background: rgba(18, 23, 31, 0.78);
+}
+
+.place-soon-dot {
+  width: calc(5.5 * var(--screen-unit));
+  height: calc(5.5 * var(--screen-unit));
+  border-radius: 50%;
+  background: rgba(240, 201, 122, 0.75);
+  box-shadow: 0 0 7px rgba(240, 201, 122, 0.55);
+  flex-shrink: 0;
+}
+
+.place-soon-code {
+  font-size: calc(9.2 * var(--screen-unit));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(240, 201, 122, 0.85);
+  white-space: nowrap;
+}
+
+.place-soon-text {
+  font-size: calc(10.2 * var(--screen-unit));
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Handcrafted Zero-Redundancy Contact View: Mini Social Post + Clean Mail Bar */
+.contact-stack {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(9 * var(--screen-unit));
+}
+
+.social-post-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: calc(15 * var(--screen-unit));
+  padding: calc(13 * var(--screen-unit)) calc(15 * var(--screen-unit));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background:
+    radial-gradient(120% 90% at 95% 0%, rgba(240, 201, 122, 0.10) 0%, rgba(22, 27, 35, 0.90) 62%),
+    rgba(20, 25, 32, 0.92);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(8 * var(--screen-unit));
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+.social-post-card:hover {
+  border-color: rgba(240, 201, 122, 0.38);
+  transform: translateY(-1px);
+}
+
+.social-post-head {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--screen-unit));
+}
+
+.contact-avatar {
+  width: calc(36 * var(--screen-unit));
+  height: calc(36 * var(--screen-unit));
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #273240 0%, #141b24 100%);
+  border: 1.4px solid rgba(240, 201, 122, 0.55);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
+  font-size: calc(13 * var(--screen-unit));
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--gold-bright);
+}
+
+.social-author {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(1 * var(--screen-unit));
+}
+
+.social-name-row {
+  display: flex;
+  align-items: center;
+  gap: calc(4.5 * var(--screen-unit));
+}
+
+.social-name {
+  font-size: calc(13.5 * var(--screen-unit));
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.social-verified {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.social-handle {
+  font-size: calc(11 * var(--screen-unit));
+  color: var(--ink-muted);
+}
+
+.social-glyph {
+  color: rgba(235, 240, 246, 0.55);
+  align-self: flex-start;
+  margin-top: calc(2 * var(--screen-unit));
+  transition: color 0.18s ease;
+}
+
+.social-post-card:hover .social-glyph {
+  color: #ffffff;
+}
+
+.social-post-body {
+  font-size: calc(12.5 * var(--screen-unit));
+  line-height: 1.44;
+  color: rgba(244, 246, 249, 0.90);
+}
+
+.social-post-foot {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--screen-unit));
+  font-size: calc(10 * var(--screen-unit));
+  color: var(--ink-dim);
+}
+
+.social-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4.5 * var(--screen-unit));
+}
+
+.social-time {
+  margin-left: auto;
+}
+
+.mail-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  border-radius: calc(13 * var(--screen-unit));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(22, 27, 35, 0.88);
+  padding: calc(7 * var(--screen-unit)) calc(8 * var(--screen-unit)) calc(7 * var(--screen-unit)) calc(10 * var(--screen-unit));
+  gap: calc(8 * var(--screen-unit));
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.mail-bar:hover {
+  border-color: rgba(240, 201, 122, 0.34);
+  background: rgba(28, 34, 44, 0.92);
+}
+
+.mail-bar-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--screen-unit));
+  text-decoration: none;
+  color: inherit;
+}
+
+.mail-icon-wrap {
+  width: calc(28 * var(--screen-unit));
+  height: calc(28 * var(--screen-unit));
+  border-radius: calc(8 * var(--screen-unit));
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(245, 247, 250, 0.92);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.mail-address {
+  font-size: calc(12.5 * var(--screen-unit));
+  font-weight: 500;
+  color: #f6f6f3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+}
+
+.mail-copy-icon {
+  width: calc(28 * var(--screen-unit));
+  height: calc(28 * var(--screen-unit));
+  border-radius: calc(8 * var(--screen-unit));
+  border: none;
+  background: transparent;
+  color: var(--ink-dim);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.mail-copy-icon:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--gold-bright);
+}
+
+/* ---------- SPOTIFY / CARPLAY NOW PLAYING CARD ---------- */
+.media-card {
+  flex: 0 0 auto;
+  border-radius: calc(15 * var(--screen-unit));
+  padding: calc(11 * var(--screen-unit)) calc(13 * var(--screen-unit));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(160deg, rgba(32, 37, 45, 0.90) 0%, rgba(20, 24, 30, 0.94) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: calc(9 * var(--screen-unit));
+}
+
+.media-top {
+  display: flex;
+  align-items: center;
+  gap: calc(11 * var(--screen-unit));
+}
+
+.media-art {
+  width: calc(46 * var(--screen-unit));
+  height: calc(46 * var(--screen-unit));
+  border-radius: calc(8 * var(--screen-unit));
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.media-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--screen-unit));
+}
+
+.media-title-row {
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--screen-unit));
+}
+
+.media-title {
+  font-size: calc(14 * var(--screen-unit));
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media-artist {
+  font-size: calc(11 * var(--screen-unit));
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Subtle animated Spotify-style equalizer bars when playing */
+.eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: calc(2 * var(--screen-unit));
+  height: calc(11 * var(--screen-unit));
+  opacity: 0.35;
+}
+
+.eq-bars span {
+  width: calc(2.2 * var(--screen-unit));
+  height: calc(4 * var(--screen-unit));
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+.eq-bars.playing {
+  opacity: 1;
+}
+
+.eq-bars.playing span:nth-child(1) {
+  animation: eqPulse 0.72s ease-in-out infinite alternate;
+}
+.eq-bars.playing span:nth-child(2) {
+  animation: eqPulse 0.54s ease-in-out 0.18s infinite alternate;
+}
+.eq-bars.playing span:nth-child(3) {
+  animation: eqPulse 0.66s ease-in-out 0.32s infinite alternate;
+}
+
+@keyframes eqPulse {
+  from { height: calc(3 * var(--screen-unit)); }
+  to { height: calc(11 * var(--screen-unit)); }
+}
+
+.media-controls {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--screen-unit));
+  flex-shrink: 0;
+}
+
+.media-icon-btn {
+  width: calc(26 * var(--screen-unit));
+  height: calc(26 * var(--screen-unit));
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: rgba(240, 244, 248, 0.72);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.media-icon-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.media-play-btn {
+  width: calc(34 * var(--screen-unit));
+  height: calc(34 * var(--screen-unit));
+  border-radius: 50%;
+  border: none;
+  background: #ffffff;
+  color: #10141a;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.media-play-btn:hover {
+  transform: scale(1.06);
+}
+
+.media-play-btn.playing {
+  background: linear-gradient(180deg, #ffe7b2 0%, #e5b764 100%);
+  color: #19130a;
+}
+
+.media-progress {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--screen-unit));
+}
+
+.media-time {
+  font-size: calc(9.5 * var(--screen-unit));
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-dim);
+  min-width: calc(24 * var(--screen-unit));
+}
+
+.scrub-track {
+  flex: 1 1 auto;
+  height: calc(4 * var(--screen-unit));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+}
+
+.scrub-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e7b964 0%, #ffe6ad 100%);
+}
+
+/* ---------- BOTTOM INFOTAINMENT DOCK (CarPlay / Tesla OS Tab Bar) ---------- */
+.infotainment-dock {
+  flex: 0 0 auto;
+  height: calc(50 * var(--screen-unit));
+  padding: 0 calc(14 * var(--screen-unit));
+  background: rgba(9, 13, 18, 0.94);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: calc(10 * var(--screen-unit));
+}
+
+.dock-status {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(7 * var(--screen-unit));
+  font-size: calc(12 * var(--screen-unit));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(242, 245, 248, 0.85);
+}
+
+.dock-speed-mobile {
+  display: none;
+}
+
+.autopilot-dot {
+  width: calc(6.5 * var(--screen-unit));
+  height: calc(6.5 * var(--screen-unit));
+  border-radius: 50%;
+  background: var(--carplay-green);
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.85);
+}
+
+.dock-ac-icon {
+  color: rgba(245, 247, 250, 0.9);
+  width: calc(14 * var(--screen-unit));
+  height: calc(14 * var(--screen-unit));
+}
+
+.dock-apps {
+  display: flex;
+  align-items: center;
+  gap: calc(11 * var(--screen-unit));
+}
+
+.dock-btn {
+  position: relative;
+  width: calc(35 * var(--screen-unit));
+  height: calc(35 * var(--screen-unit));
+  padding: 0;
+  border-radius: calc(9 * var(--screen-unit));
+  border: none;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+}
+
+.dock-icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: calc(9 * var(--screen-unit));
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+}
+
+.dock-btn:hover {
+  transform: translateY(-2px) scale(1.06);
+  filter: brightness(1.08);
+}
+
+.dock-btn-map-mobile {
+  display: none;
+}
+
+/* Crisp macOS / CarPlay active dot indicator beneath the active handcrafted icon */
+.dock-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: calc(-5 * var(--screen-unit));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(12 * var(--screen-unit));
+  height: calc(2.5 * var(--screen-unit));
+  border-radius: 999px;
+  background: var(--gold-bright);
+  box-shadow: 0 0 8px rgba(240, 201, 122, 0.85);
+}
+
+.dock-vibes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(4 * var(--screen-unit));
+}
+
+.vibe-pill {
+  padding: calc(4.5 * var(--screen-unit)) calc(8 * var(--screen-unit));
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--ink-muted);
+  font-size: calc(9.8 * var(--screen-unit));
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.vibe-pill:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--ink);
+}
+
+.vibe-pill.active {
+  background: linear-gradient(180deg, #f8da95 0%, #dfaf59 100%);
+  border-color: transparent;
+  color: #19130a;
+  font-weight: 600;
+}
+
+/* Inline Cybercab toast */
+#screen-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(58 * var(--screen-unit));
+  transform: translate(-50%, 8px);
+  z-index: 25;
+  padding: calc(6 * var(--screen-unit)) calc(14 * var(--screen-unit));
+  border-radius: 999px;
+  background: rgba(12, 16, 22, 0.94);
+  border: 1px solid rgba(240, 201, 122, 0.42);
+  color: var(--gold-bright);
+  font-size: calc(11 * var(--screen-unit));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  white-space: nowrap;
+}
+
+#screen-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+#cruise-hint {
+  position: fixed;
+  right: 18px;
+  bottom: 14px;
+  z-index: 8;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: rgba(240, 244, 248, 0.45);
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+#cruise-hint.hidden {
+  opacity: 0;
+}
+
+/* Loading veil */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, #152230 0%, #0a0d12 75%);
+  transition: opacity 0.7s ease;
+}
+
+#loader.done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-inner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.loader-title {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #f6f4ef;
+}
+
+.loader-sub {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(240, 201, 122, 0.75);
+}
+
+/* ============================================================================
+   MOBILE / PORTRAIT SPLIT-COCKPIT LAYOUT (Windshield top 50% · Console bottom 50%)
+   ============================================================================ */
+#cybercab-screen.mobile-split {
+  --screen-unit: clamp(0.88px, 0.25vw, 1.05px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  width: 100%;
+  height: 50dvh;
+  min-height: 360px;
+  max-height: 56dvh;
+  border-radius: 22px 22px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, rgba(13, 18, 25, 0.96) 0%, #090d13 100%);
+  box-shadow:
+    0 -14px 40px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+#cybercab-screen.mobile-split .dock-btn-map-mobile {
+  display: grid;
+}
+
+#cybercab-screen.mobile-split .screen-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* By default on mobile portrait, show the sleek CarPlay cards + Now Playing;
+   tapping the Map icon in the bottom dock switches smoothly to full-bleed US Route Map! */
+#cybercab-screen.mobile-split .screen-left {
+  display: none;
+}
+
+#cybercab-screen.mobile-split .screen-right {
+  width: 100%;
+  flex: 1 1 auto;
+  padding: 14px 14px 10px;
+  gap: 10px;
+  background: transparent;
+}
+
+#cybercab-screen.mobile-split[data-mobile-app="map"] .screen-left {
+  display: block;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+#cybercab-screen.mobile-split[data-mobile-app="map"] .screen-right {
+  display: none;
+}
+
+#cybercab-screen.mobile-split .dest-card {
+  border-radius: 16px;
+}
+
+#cybercab-screen.mobile-split .dest-slide {
+  padding: 12px 13px;
+}
+
+#cybercab-screen.mobile-split .dest-title {
+  font-size: 21px;
+}
+
+#cybercab-screen.mobile-split .dest-page-pill {
+  top: 11px;
+}
+
+#cybercab-screen.mobile-split .places-grid {
+  gap: 8px;
+}
+
+#cybercab-screen.mobile-split .place-tile {
+  padding: 9px;
+}
+
+#cybercab-screen.mobile-split .place-tile-body p {
+  -webkit-line-clamp: 1;
+}
+
+#cybercab-screen.mobile-split .media-card {
+  padding: 10px 12px;
+  border-radius: 16px;
+}
+
+#cybercab-screen.mobile-split .media-art {
+  width: 44px;
+  height: 44px;
+}
+
+#cybercab-screen.mobile-split .infotainment-dock {
+  height: auto;
+  min-height: 58px;
+  padding: 8px 12px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#cybercab-screen.mobile-split .dock-status {
+  font-size: 11px;
+}
+
+#cybercab-screen.mobile-split .dock-climate {
+  display: none;
+}
+
+#cybercab-screen.mobile-split .dock-speed-mobile {
+  display: inline;
+  font-weight: 600;
+}
+
+#cybercab-screen.mobile-split .dock-apps {
+  gap: 8px;
+}
+
+#cybercab-screen.mobile-split .dock-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+
+#cybercab-screen.mobile-split .dock-vibes {
+  width: 100%;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+#cybercab-screen.mobile-split .vibe-pill {
+  flex: 1 1 auto;
+  text-align: center;
+  padding: 6px 6px;
+  font-size: 10.5px;
+}
+
+#cybercab-screen.mobile-split #screen-toast {
+  bottom: 102px;
+  font-size: 11px;
+  padding: 6px 13px;
+}
+
+#cybercab-screen.mobile-split ~ #cruise-hint {
+  display: none;
+}
+

@@ -3,84 +3,158 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Nitin · a friendly corner of the future</title>
-  <meta name="description" content="A cozy floating island somewhere in the friendly future. Bitcoin, Tesla, SpaceX, AI — small things pointed at big futures.">
-  <meta property="og:title" content="Nitin · a friendly corner of the future">
-  <meta property="og:description" content="A cozy floating island somewhere in the friendly future.">
-  <meta property="og:image" content="https://nitin.studio/assets/og.jpg">
+  <title>nitin.studio · Golden Coast</title>
+  <meta name="description" content="nitin.studio — Sunland, Lantern Cove, and coastal autopilot.">
+  <meta property="og:title" content="nitin.studio">
+  <meta property="og:description" content="Cruise the Golden Coast — Sunland, Lantern Cove, and whatever's paving next.">
   <meta property="og:url" content="https://nitin.studio">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#F4E7D7">
+  <meta name="theme-color" content="#0b0e13">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/icon-16.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="icon" type="image/png" href="/assets/icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="sky" aria-hidden="true"></div>
-  <video id="skyVideo" class="sky-video" muted loop playsinline preload="none" data-src="/assets/sky.mp4" poster="/assets/sky-poster.jpg" aria-hidden="true"></video>
-  <canvas id="scene" aria-label="A cozy floating island with a cottage, a garden, a mailbox, a telescope and a small rocket. Drag to look around."></canvas>
+  <canvas id="scene" aria-label="First-person Cybercab ride along the Golden Coast highway"></canvas>
 
-  <header class="brand">
-    <h1>nitin.studio</h1>
-    <p>a friendly corner of the future</p>
-  </header>
+  <!-- Pixel-locked Retina 21-inch Cybercab Infotainment Display (Tesla / CarPlay OS) -->
+  <main id="cybercab-screen" aria-label="Cybercab center infotainment display">
+    <div class="screen-body">
+      <!-- LEFT: Tesla EV Speedometer Cluster + Draggable SpaceX/Starlink 3D Globe -->
+      <section class="screen-left" aria-label="EV telemetry and orbital globe">
+        <canvas id="route-map" title="Drag to spin globe · tap to zoom"></canvas>
 
-  <button id="dayNight" aria-pressed="false" aria-label="Switch to night">
-    <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4L19 19M19 5l-1.6 1.6M6.6 17.4L5 19"/></svg>
-    <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20.6 14.8A8.6 8.6 0 0 1 9.2 3.4a.7.7 0 0 0-.9-.9 9.9 9.9 0 1 0 13.2 13.2.7.7 0 0 0-.9-.9z"/></svg>
-  </button>
+        <!-- Tesla-inspired top bar + EV instrument cluster -->
+        <header class="ev-hud-top">
+          <div class="ev-power-bar" aria-hidden="true">
+            <div class="ev-power-regen" id="ev-power-regen"></div>
+            <div class="ev-power-accel" id="ev-power-accel"></div>
+          </div>
 
-  <p id="hint">drag to look around · poke things</p>
+          <div class="ev-status-row">
+            <span class="brand-wordmark">nitin.studio</span>
+            <div class="ev-status-right">
+              <span class="status-clock" id="hud-clock">12:00</span>
+              <button class="ev-battery-btn" id="ev-battery-btn" type="button" title="Toggle battery % / miles">
+                <span id="ev-battery-val">88%</span>
+                <span class="ev-battery-icon" aria-hidden="true"><span class="ev-battery-fill"></span></span>
+              </button>
+            </div>
+          </div>
 
-  <div id="count" hidden></div>
+          <!-- Minimal EV Gear + Right-Aligned White Speedometer -->
+          <div class="ev-speed-cluster">
+            <div class="ev-gear-strip" aria-label="Drive gear">
+              <span>P</span><span>R</span><span>N</span><span class="active">D</span>
+            </div>
+            <div class="ev-speed-right">
+              <span class="ev-speed-num" id="hud-speed">65</span>
+              <span class="ev-speed-unit">MPH</span>
+            </div>
+          </div>
+        </header>
 
-  <button class="hotspot" id="hs-house" popovertarget="card-about" aria-label="About Nitin"></button>
-  <button class="hotspot" id="hs-garden" popovertarget="card-growing" aria-label="Something is growing here"></button>
-  <button class="hotspot" id="hs-mailbox" popovertarget="card-contact" aria-label="Contact Nitin"></button>
-  <button class="hotspot" id="hs-rocket" aria-label="Launch the rocket"></button>
-  <button class="hotspot" id="hs-cat" aria-label="Pet the cat"></button>
+        <div class="ev-hud-spacer" aria-hidden="true"></div>
+      </section>
 
-  <div popover id="card-about" class="card">
-    <button class="card-close" popovertarget="card-about" aria-label="Close">×</button>
-    <p class="card-icon">🏡</p>
-    <h2>Hi, I'm Nitin.</h2>
-    <p>I like small things pointed at big futures — Bitcoin, Tesla, SpaceX, AI, and the strange hopeful decade ahead.</p>
-    <p>This island is my little corner of the internet. Look around, poke things.</p>
-  </div>
+      <!-- RIGHT: Destination / App View + Spotify/CarPlay Now Playing -->
+      <section class="screen-right" aria-label="Infotainment cards">
+        <div id="panel-host"></div>
 
-  <div popover id="card-growing" class="card">
-    <button class="card-close" popovertarget="card-growing" aria-label="Close">×</button>
-    <p class="card-icon">🌱</p>
-    <h2>Something is growing here.</h2>
-    <p>New projects are sprouting in this patch. Come back after the next rain.</p>
-  </div>
+        <!-- CarPlay / Spotify-style Now Playing Widget -->
+        <section class="media-card" aria-label="Now Playing">
+          <div class="media-top">
+            <img class="media-art" src="/assets/album-golden-coast.jpg" alt="Golden Coast album cover">
+            <div class="media-meta">
+              <div class="media-title-row">
+                <span class="media-title">Golden Coast</span>
+                <div class="eq-bars" id="eq-bars" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+              <span class="media-artist">Sunset Drive · Coastal FM</span>
+            </div>
+            <div class="media-controls">
+              <button class="media-icon-btn" id="audio-prev-btn" type="button" aria-label="Restart track">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+                  <path d="M3.2 3h1.5v10H3.2V3zm2.6 5l6.6-4.4v8.8L5.8 8z"/>
+                </svg>
+              </button>
+              <button class="media-play-btn" id="audio-play-btn" type="button" aria-pressed="false" aria-label="Play Golden Coast">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+                  <path d="M4.4 2.5a.7.7 0 0 1 1.06-.6l8.1 5.5a.7.7 0 0 1 0 1.2l-8.1 5.5a.7.7 0 0 1-1.06-.6V2.5z"/>
+                </svg>
+              </button>
+              <button class="media-icon-btn" id="audio-next-btn" type="button" aria-label="Next track">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+                  <path d="M11.3 3h1.5v10h-1.5V3zM3.6 3.6L10.2 8l-6.6 4.4V3.6z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
 
-  <div popover id="card-contact" class="card">
-    <button class="card-close" popovertarget="card-contact" aria-label="Close">×</button>
-    <p class="card-icon">✉️</p>
-    <h2>Say hello</h2>
-    <p>The mailbox flag is up. I'd love to hear from you.</p>
-    <div class="contact-row">
-      <a class="btn btn-primary" href="mailto:nitinkarki.22@gmail.com">Write to me</a>
-      <button class="btn btn-ghost" id="copyEmail">Copy address</button>
+          <div class="media-progress">
+            <span class="media-time" id="audio-time-cur">0:00</span>
+            <div class="scrub-track" id="audio-scrub" role="slider" aria-label="Seek audio">
+              <div class="scrub-fill" id="audio-scrub-fill"></div>
+            </div>
+            <span class="media-time" id="audio-time-dur">1:36</span>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <!-- BOTTOM INFOTAINMENT DOCK (CarPlay / Tesla OS Tab Bar) -->
+    <footer class="infotainment-dock" aria-label="Infotainment dock">
+      <div class="dock-status" title="Outside temp · Phoenix energy">
+        <svg class="dock-ac-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 12c0-3 2.5-5 5-5 1.8 0 3 1.2 3 2.8 0 1.8-1.5 2.2-3 2.2H12z"/>
+          <path d="M12 12c3 0 5 2.5 5 5 0 1.8-1.2 3-2.8 3-1.8 0-2.2-1.5-2.2-3V12z"/>
+          <path d="M12 12c0 3-2.5 5-5 5-1.8 0-3-1.2-3-2.8 0-1.8 1.5-2.2 3-2.2H12z"/>
+          <path d="M12 12c-3 0-5-2.5-5-5 0-1.8 1.2-3 2.8-3 1.8 0 2.2 1.5 2.2 3V12z"/>
+          <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+        </svg>
+        <span class="dock-climate">98°</span>
+        <span class="dock-speed-mobile" id="hud-speed-mobile">65 MPH</span>
+      </div>
+
+      <nav class="dock-apps" aria-label="Apps">
+        <button class="dock-btn active" type="button" data-dock="home" aria-pressed="true" title="Navigation" aria-label="Navigation">
+          <img class="dock-icon-img" src="/assets/icons/dock-nav.png" alt="">
+        </button>
+
+        <button class="dock-btn dock-btn-map-mobile" type="button" data-dock="map" aria-pressed="false" title="Orbital Globe" aria-label="Orbital Globe">
+          <img class="dock-icon-img" src="/assets/icons/dock-globe.png" alt="">
+        </button>
+
+        <button class="dock-btn" type="button" data-dock="projects" aria-pressed="false" title="Exits & Projects" aria-label="Projects">
+          <img class="dock-icon-img" src="/assets/icons/dock-exits.png" alt="">
+        </button>
+
+        <button class="dock-btn" type="button" data-dock="contact" aria-pressed="false" title="Contacts" aria-label="Contacts">
+          <img class="dock-icon-img" src="/assets/icons/dock-phone.png" alt="">
+        </button>
+      </nav>
+
+      <div class="dock-vibes" role="group" aria-label="Drive moods">
+        <button class="vibe-pill active" type="button" data-vibe="golden-coast">Golden Coast</button>
+        <button class="vibe-pill" type="button" data-vibe="alpine">Alpine</button>
+        <button class="vibe-pill" type="button" data-vibe="sonoran">Sonoran</button>
+        <button class="vibe-pill" type="button" data-vibe="rain">Rain</button>
+      </div>
+    </footer>
+
+    <div id="screen-toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <div id="cruise-hint">scroll to accelerate · tap screen to interact</div>
+
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="loader-title">nitin.studio</div>
+      <div class="loader-sub">Engaging Autopilot</div>
     </div>
   </div>
 
-  <div id="toast" role="status"></div>
-  <p id="srStatus" class="sr-only" role="status" aria-live="polite"></p>
-
-  <div class="fallback">
-    <img src="/docs/concept-keyart.jpg" alt="A cozy floating island with a cottage, a garden and a small rocket.">
-    <p>This island needs WebGL to come alive.<br><a href="mailto:nitinkarki.22@gmail.com">nitinkarki.22@gmail.com</a></p>
-  </div>
-
-  <noscript><p class="noscript">This island needs JavaScript. Say hello at <a href="mailto:nitinkarki.22@gmail.com">nitinkarki.22@gmail.com</a>.</p></noscript>
-
-  <script type="module" src="/main.js"></script>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
