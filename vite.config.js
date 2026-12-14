@@ -8,6 +8,10 @@ export default defineConfig({
     assetsInlineLimit: 4096,
   },
   optimizeDeps: {
-    exclude: ['three/webgpu', 'three/tsl'],
+    exclude: [
+      'three/webgpu',
+      'three/tsl',
+      'three/addons/tsl/display/BloomNode.js',
+    ],
   },
 });

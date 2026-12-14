@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
-import { uniform } from 'three/tsl';
+import { pass, uniform } from 'three/tsl';
+import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import gsap from 'gsap';
 import { createRenderer } from './createRenderer.js';
 import { createCoastalEnvTexture, createSkyDome, createPacificOcean } from './createSkyAndOcean.js';
@@ -19,11 +20,12 @@ export async function createCabinScene(canvas, callbacks = {}) {
   const { renderer, backend } = await createRenderer(canvas);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(biome.sky.fogColor, biome.sky.fogNear, biome.sky.fogFar);
+  // Warm golden-hour coastal aerial perspective so distant San Diego headlands & ranges blend naturally
+  scene.fog = new THREE.Fog('#e6d7c1', 155, 620);
 
   // Coastal sky equirectangular environment map so brushed titanium dash, display bezel,
   // highway guardrails, and gantries reflect real California sky & warm horizon light!
-  const envTex = createCoastalEnvTexture();
+  const envTex = createCoastalEnvTexture(biome);
   scene.environment = envTex;
   scene.environmentIntensity = 0.88;
 
@@ -63,8 +65,21 @@ export async function createCabinScene(canvas, callbacks = {}) {
     biome.lights.sunIntensity
   );
   const [sx, sy, sz] = biome.sky.sunDir;
-  sunLight.position.set(sx * 120, sy * 120, sz * 120);
+  sunLight.target.position.set(0, 0, -52);
+  sunLight.position.set(sx * 120, sy * 120, -52 + sz * 120);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.camera.left = -48;
+  sunLight.shadow.camera.right = 48;
+  sunLight.shadow.camera.top = 48;
+  sunLight.shadow.camera.bottom = -48;
+  sunLight.shadow.camera.near = 20;
+  sunLight.shadow.camera.far = 260;
+  sunLight.shadow.camera.updateProjectionMatrix();
+  sunLight.shadow.bias = -0.0005;
+  sunLight.shadow.normalBias = 0.04;
   scene.add(sunLight);
+  scene.add(sunLight.target);
 
   // Soft overhead cabin sky bounce so the brushed metal dash & A-pillars read richly
   const cabinFill = new THREE.PointLight(
@@ -90,6 +105,9 @@ export async function createCabinScene(canvas, callbacks = {}) {
 
   // Build Sky Dome, Pacific Ocean, Endless Highway World, and Cybercab Cabin in parallel
   const sky = createSkyDome(biome);
+  if (sky.uniforms?.uFogColor) {
+    sky.uniforms.uFogColor.value.set('#e6d7c1');
+  }
   scene.add(sky.mesh);
 
   const ocean = createPacificOcean(biome, uTravelZ);
@@ -101,7 +119,33 @@ export async function createCabinScene(canvas, callbacks = {}) {
   ]);
 
   scene.add(highway.root);
+
+  // Keep Cybercab cabin interior shadow-free so brushed metal & Alcantara stay pristine without shadow acne
+  cybercab.cabinRoot.traverse((obj) => {
+    if (obj.isMesh) {
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+    }
+  });
   cabinRig.add(cybercab.cabinRoot);
+
+  // Three.js WebGPU RenderPipeline with selective HDR cinematic bloom:
+  // Threshold 0.96 selectively catches crimson EV taillights, golden ocean sun sparkles,
+  // solar glare, and the Cybercab's warm ambient LED strip without washing out sky or dashboard.
+  let postProcessing = null;
+  let usePostProcessing = true;
+  let postProcessingFallbackLogged = false;
+  try {
+    postProcessing = new THREE.RenderPipeline(renderer);
+    const scenePass = pass(scene, camera);
+    const scenePassColor = scenePass.getTextureNode('output');
+    const bloomPass = bloom(scenePassColor, 0.22, 0.50, 0.96);
+    postProcessing.outputNode = scenePassColor.add(bloomPass);
+  } catch (err) {
+    usePostProcessing = false;
+    postProcessingFallbackLogged = true;
+    console.warn('WebGPU RenderPipeline unavailable, using direct renderer.render:', err);
+  }
 
   // Interactive camera & cruise state
   const state = {
@@ -300,7 +344,20 @@ export async function createCabinScene(canvas, callbacks = {}) {
       travelDist: state.travelDist,
     });
 
-    renderer.render(scene, camera);
+    if (usePostProcessing && postProcessing) {
+      try {
+        postProcessing.render();
+      } catch (err) {
+        usePostProcessing = false;
+        if (!postProcessingFallbackLogged) {
+          postProcessingFallbackLogged = true;
+          console.warn('WebGPU RenderPipeline.render failed, falling back to renderer.render:', err);
+        }
+        renderer.render(scene, camera);
+      }
+    } else {
+      renderer.render(scene, camera);
+    }
   }
 
   rafId = requestAnimationFrame(frame);
@@ -316,6 +373,7 @@ export async function createCabinScene(canvas, callbacks = {}) {
     dispose() {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      postProcessing?.dispose?.();
       renderer.dispose();
     },
   };
